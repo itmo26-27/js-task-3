@@ -1,8 +1,16 @@
 // Сдайте этот файл. Эмулятор вызовет controlWolf один раз в начале раунда.
 async function controlWolf({ eggs, press, waitUntil, now, cooldownMs, initialBasket }) {
+  let position = initialBasket;
+  let lastPress = -Infinity;
+
   for await (const egg of eggs) {
-    // egg.basket — куда летит яйцо, egg.catchAt — когда его нужно поймать.
-    // Замените вывод в консоль своим управлением волком.
-    console.log(now(), egg.basket, egg.catchAt);
+    if (egg.basket !== position) {
+      await waitUntil(Math.max(now(), lastPress + cooldownMs));
+      press(egg.basket);
+      position = egg.basket;
+      lastPress = now();
+    }
+
+    await waitUntil(egg.catchAt);
   }
 }
